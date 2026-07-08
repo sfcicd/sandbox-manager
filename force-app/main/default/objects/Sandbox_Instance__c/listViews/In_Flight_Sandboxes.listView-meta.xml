@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>In_Flight_Sandboxes</fullName>
+    <columns>NAME</columns>
+    <columns>SandboxName__c</columns>
+    <columns>Template__c</columns>
+    <columns>Status__c</columns>
+    <columns>SalesforceSandboxId__c</columns>
+    <columns>LastKnownRemoteStatus__c</columns>
+    <columns>LastSyncAt__c</columns>
+    <columns>LastError__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Status__c</field>
+        <operation>equals</operation>
+        <value>WaitingForCapacity,CreateRequested,Creating,RefreshRequested,Refreshing,ActivationPending,DeleteRequested,Deleting</value>
+    </filters>
+    <label>In-Flight Sandboxes</label>
+</ListView>

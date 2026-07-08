@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Template__c</fullName>
+    <description>Template that created and owns this sandbox instance. Sandbox instances are detail records of the template so template pages can show native roll-up health indicators and child records inherit template sharing.</description>
+    <label>Template</label>
+    <referenceTo>Sandbox_Template__c</referenceTo>
+    <relationshipLabel>Sandbox Instances</relationshipLabel>
+    <relationshipName>Sandbox_Instances</relationshipName>
+    <relationshipOrder>0</relationshipOrder>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>MasterDetail</type>
+    <writeRequiresMasterRead>false</writeRequiresMasterRead>
+</CustomField>

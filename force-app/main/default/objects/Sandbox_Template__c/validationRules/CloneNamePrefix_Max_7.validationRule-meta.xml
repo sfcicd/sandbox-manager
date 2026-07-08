@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CloneNamePrefix_Max_7</fullName>
+    <active>true</active>
+    <description>Clone prefixes are limited to 7 characters so a three-digit index fits into the 10-character sandbox name limit.</description>
+    <errorConditionFormula>LEN(CloneNamePrefix__c) &gt; 7</errorConditionFormula>
+    <errorDisplayField>CloneNamePrefix__c</errorDisplayField>
+    <errorMessage>Clone name prefix must be 7 characters or less.</errorMessage>
+</ValidationRule>

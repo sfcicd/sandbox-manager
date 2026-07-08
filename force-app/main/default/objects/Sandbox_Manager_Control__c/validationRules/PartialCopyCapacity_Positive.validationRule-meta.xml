@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PartialCopyCapacity_Positive</fullName>
+    <active>true</active>
+    <description>Partial Copy sandbox capacity must be positive when configured.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(PartialCopySandboxCapacity__c)), PartialCopySandboxCapacity__c &lt;= 0)</errorConditionFormula>
+    <errorDisplayField>PartialCopySandboxCapacity__c</errorDisplayField>
+    <errorMessage>Partial Copy Sandbox Capacity must be blank or greater than zero.</errorMessage>
+</ValidationRule>

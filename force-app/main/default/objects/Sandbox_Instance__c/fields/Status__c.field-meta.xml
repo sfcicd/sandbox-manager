@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Status__c</fullName>
+    <description>Local lifecycle state for the managed sandbox. This is the primary state machine used by claim, delete, and reconciliation logic.</description>
+    <label>Status</label>
+    <required>true</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Planned</fullName>
+                <default>true</default>
+                <label>Planned</label>
+            </value>
+            <value>
+                <fullName>WaitingForCapacity</fullName>
+                <default>false</default>
+                <label>Waiting for Capacity</label>
+            </value>
+            <value>
+                <fullName>CreateRequested</fullName>
+                <default>false</default>
+                <label>Create Requested</label>
+            </value>
+            <value>
+                <fullName>Creating</fullName>
+                <default>false</default>
+                <label>Creating</label>
+            </value>
+            <value>
+                <fullName>RefreshRequested</fullName>
+                <default>false</default>
+                <label>Refresh Requested</label>
+            </value>
+            <value>
+                <fullName>Refreshing</fullName>
+                <default>false</default>
+                <label>Refreshing</label>
+            </value>
+            <value>
+                <fullName>ActivationPending</fullName>
+                <default>false</default>
+                <label>Activation Pending</label>
+            </value>
+            <value>
+                <fullName>Available</fullName>
+                <default>false</default>
+                <label>Available</label>
+            </value>
+            <value>
+                <fullName>Claimed</fullName>
+                <default>false</default>
+                <label>Claimed</label>
+            </value>
+            <value>
+                <fullName>DeleteRequested</fullName>
+                <default>false</default>
+                <label>Delete Requested</label>
+            </value>
+            <value>
+                <fullName>Deleting</fullName>
+                <default>false</default>
+                <label>Deleting</label>
+            </value>
+            <value>
+                <fullName>Deleted</fullName>
+                <default>false</default>
+                <label>Deleted</label>
+            </value>
+            <value>
+                <fullName>Failed</fullName>
+                <default>false</default>
+                <label>Failed</label>
+            </value>
+            <value>
+                <fullName>FinalFailed</fullName>
+                <default>false</default>
+                <label>Final Failed</label>
+            </value>
+            <value>
+                <fullName>Unknown</fullName>
+                <default>false</default>
+                <label>Unknown</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

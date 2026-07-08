@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <isLicensed>false</isLicensed>
+    <label>Sandbox Manager Admin</label>
+    <description>Grants Sandbox Manager administrative authority: exceptional manual maintenance of protected pool records and deletion of sandboxes claimed by other users. Assigned by the Sandbox Manager Admin permission set.</description>
+</CustomPermission>

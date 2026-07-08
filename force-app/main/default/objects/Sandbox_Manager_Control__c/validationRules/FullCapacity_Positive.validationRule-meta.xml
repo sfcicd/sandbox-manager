@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FullCapacity_Positive</fullName>
+    <active>true</active>
+    <description>Full sandbox capacity must be positive when configured.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(FullSandboxCapacity__c)), FullSandboxCapacity__c &lt;= 0)</errorConditionFormula>
+    <errorDisplayField>FullSandboxCapacity__c</errorDisplayField>
+    <errorMessage>Full Sandbox Capacity must be blank or greater than zero.</errorMessage>
+</ValidationRule>

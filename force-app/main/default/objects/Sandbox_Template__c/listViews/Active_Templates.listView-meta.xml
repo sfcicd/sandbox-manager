@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Active_Templates</fullName>
+    <columns>NAME</columns>
+    <columns>ManagementMode__c</columns>
+    <columns>SourceSandboxName__c</columns>
+    <columns>CloneNamePrefix__c</columns>
+    <columns>ManagedSandboxName__c</columns>
+    <columns>AdoptExistingSandbox__c</columns>
+    <columns>DesiredAvailableCount__c</columns>
+    <columns>RefreshEveryDays__c</columns>
+    <columns>NextRefreshAt__c</columns>
+    <columns>ReleaseChannel__c</columns>
+    <columns>SandboxLicenseType__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Active__c</field>
+        <operation>equals</operation>
+        <value>1</value>
+    </filters>
+    <label>Active Templates</label>
+</ListView>

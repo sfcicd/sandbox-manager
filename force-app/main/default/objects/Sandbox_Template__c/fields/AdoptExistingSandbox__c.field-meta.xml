@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>AdoptExistingSandbox__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Allows a Scheduled Refresh template to take control of an already existing production sandbox with the configured managed sandbox name. Keep this disabled when the sandbox should be created fresh by Sandbox Manager.</description>
+    <label>Adopt Existing Sandbox</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

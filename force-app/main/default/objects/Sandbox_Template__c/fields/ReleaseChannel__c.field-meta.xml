@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ReleaseChannel__c</fullName>
+    <description>Controls whether clone requests should ask Salesforce for a preview, non-preview, or default sandbox release channel. Salesforce Default omits IsNonPreview and uses the broadly available Tooling API version.</description>
+    <label>Release Channel</label>
+    <required>true</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>SalesforceDefault</fullName>
+                <default>true</default>
+                <label>Salesforce Default</label>
+            </value>
+            <value>
+                <fullName>Preview</fullName>
+                <default>false</default>
+                <label>Preview</label>
+            </value>
+            <value>
+                <fullName>NonPreview</fullName>
+                <default>false</default>
+                <label>Non-Preview</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

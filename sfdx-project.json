@@ -1,0 +1,20 @@
+{
+  "packageDirectories": [
+    {
+      "versionName": "ver 0.1",
+      "versionNumber": "0.1.1.NEXT",
+      "path": "force-app",
+      "default": true,
+      "package": "SandboxManager",
+      "versionDescription": ""
+    }
+  ],
+  "name": "SandboxManager",
+  "namespace": "tro",
+  "sfdcLoginUrl": "https://login.salesforce.com",
+  "sourceApiVersion": "67.0",
+  "packageAliases": {
+    "SandboxManager": "0HoJ5000000XZB5KAO",
+    "SandboxManager@0.1.1-1": "04tJ50000004jxJIAQ"
+  }
+}

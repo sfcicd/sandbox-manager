@@ -1,0 +1,20 @@
+.sfdx/
+.sf/
+.codex/
+.claude/
+.tmp/
+.playwright-mcp/
+
+# Org-specific authentication artifacts must never be committed.
+**/externalClientApps/
+**/extlClntApp*/
+**/namedCredentials/
+**/externalCredentials/
+**/certs/
+node_modules/
+coverage/
+dist/
+lib/
+*.log
+.DS_Store
+.vscode/

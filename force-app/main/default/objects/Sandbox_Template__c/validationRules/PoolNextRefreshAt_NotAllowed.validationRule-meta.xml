@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PoolNextRefreshAt_NotAllowed</fullName>
+    <active>true</active>
+    <description>Pool templates do not have scheduled refresh cycles.</description>
+    <errorConditionFormula>ISPICKVAL(ManagementMode__c, &quot;Pool&quot;) &amp;&amp; NOT(ISBLANK(NextRefreshAt__c)) &amp;&amp; (ISNEW() || ISCHANGED(ManagementMode__c) || ISCHANGED(NextRefreshAt__c))</errorConditionFormula>
+    <errorDisplayField>NextRefreshAt__c</errorDisplayField>
+    <errorMessage>Next Refresh At is only relevant for Scheduled Refresh templates.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Claimed_Sandboxes</fullName>
+    <columns>NAME</columns>
+    <columns>SandboxName__c</columns>
+    <columns>Template__c</columns>
+    <columns>ClaimedBy__c</columns>
+    <columns>ClaimedAt__c</columns>
+    <columns>Ticket__c</columns>
+    <columns>ClaimDescription__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Status__c</field>
+        <operation>equals</operation>
+        <value>Claimed</value>
+    </filters>
+    <label>Claimed Sandboxes</label>
+</ListView>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PartialCopySandboxCapacity__c</fullName>
+    <description>Maximum number of Partial Copy sandboxes allowed in production. Leave blank to skip capacity enforcement for this license type.</description>
+    <externalId>false</externalId>
+    <label>Partial Copy Sandbox Capacity</label>
+    <precision>4</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

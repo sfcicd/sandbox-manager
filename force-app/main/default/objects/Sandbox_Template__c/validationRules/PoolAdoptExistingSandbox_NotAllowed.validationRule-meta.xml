@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PoolAdoptExistingSandbox_NotAllowed</fullName>
+    <active>true</active>
+    <description>Pool templates create disposable clone capacity and must not adopt a fixed existing sandbox.</description>
+    <errorConditionFormula>ISPICKVAL(ManagementMode__c, &quot;Pool&quot;) &amp;&amp; AdoptExistingSandbox__c &amp;&amp; (ISNEW() || ISCHANGED(ManagementMode__c) || ISCHANGED(AdoptExistingSandbox__c))</errorConditionFormula>
+    <errorDisplayField>AdoptExistingSandbox__c</errorDisplayField>
+    <errorMessage>Adopt Existing Sandbox is only relevant for Scheduled Refresh templates.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Developer_Required</fullName>
+    <active>true</active>
+    <description>Developer is required for a user limit override.</description>
+    <errorConditionFormula>ISBLANK(Developer__c)</errorConditionFormula>
+    <errorDisplayField>Developer__c</errorDisplayField>
+    <errorMessage>Developer is required.</errorMessage>
+</ValidationRule>

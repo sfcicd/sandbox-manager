@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>AlertEmailRecipients__c</fullName>
+    <description>Comma-separated email addresses notified when reconciliation keeps failing against production. Leave blank to disable email alerts.</description>
+    <externalId>false</externalId>
+    <label>Alert Email Recipients</label>
+    <length>1000</length>
+    <type>LongTextArea</type>
+    <visibleLines>3</visibleLines>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+</CustomField>

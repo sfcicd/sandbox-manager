@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>User_Limit_Overview</fullName>
+    <columns>NAME</columns>
+    <columns>Developer__c</columns>
+    <columns>Template__c</columns>
+    <columns>MaxClaims__c</columns>
+    <filterScope>Everything</filterScope>
+    <label>User Limit Overview</label>
+</ListView>

@@ -1,0 +1,65 @@
+<template>
+    <!-- Claim form for non-CLI users. The submit handler calls Apex service logic. -->
+    <lightning-card title="Claim Sandbox" icon-name="custom:custom20">
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <lightning-combobox
+                label="Template"
+                value={templateName}
+                options={templateOptions}
+                onchange={handleTemplateChange}
+                disabled={isBusy}
+                required>
+            </lightning-combobox>
+
+            <lightning-input
+                class="slds-m-top_small"
+                label="Ticket"
+                value={ticket}
+                onchange={handleTicketChange}
+                disabled={isBusy}
+                required>
+            </lightning-input>
+
+            <lightning-textarea
+                class="slds-m-top_small"
+                label="Description"
+                value={description}
+                onchange={handleDescriptionChange}
+                disabled={isBusy}
+                max-length="32768">
+            </lightning-textarea>
+
+            <lightning-input
+                class="slds-m-top_small"
+                type="checkbox"
+                label="Force claim even when the pool cannot currently be replenished"
+                checked={force}
+                onchange={handleForceChange}
+                disabled={isBusy}>
+            </lightning-input>
+
+            <template if:true={claimedSandboxName}>
+                <div class="slds-notify slds-notify_alert slds-alert_success slds-m-top_medium" role="alert">
+                    <span class="slds-assistive-text">Success</span>
+                    <h2>Claimed sandbox: {claimedSandboxName}</h2>
+                </div>
+            </template>
+
+            <template if:true={capacityWarning}>
+                <div class="slds-notify slds-notify_alert slds-alert_warning slds-m-top_medium" role="alert">
+                    <span class="slds-assistive-text">Warning</span>
+                    <h2>{capacityWarning}</h2>
+                </div>
+            </template>
+
+            <div class="slds-m-top_medium">
+                <lightning-button
+                    variant="brand"
+                    label="Claim"
+                    onclick={handleClaim}
+                    disabled={isClaimDisabled}>
+                </lightning-button>
+            </div>
+        </div>
+    </lightning-card>
+</template>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>AutoActivateRefresh__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>Requests automatic activation for Scheduled Refresh templates. If Salesforce still reaches Pending Activation, Sandbox Manager attempts activation explicitly.</description>
+    <label>Auto Activate Refresh</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

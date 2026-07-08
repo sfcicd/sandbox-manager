@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PoolManagedSandboxName_NotAllowed</fullName>
+    <active>true</active>
+    <description>Pool templates generate sandbox names from Clone Name Prefix and index, so a fixed managed sandbox name would be ambiguous.</description>
+    <errorConditionFormula>ISPICKVAL(ManagementMode__c, &quot;Pool&quot;) &amp;&amp; NOT(ISBLANK(ManagedSandboxName__c)) &amp;&amp; (ISNEW() || ISCHANGED(ManagementMode__c) || ISCHANGED(ManagedSandboxName__c))</errorConditionFormula>
+    <errorDisplayField>ManagedSandboxName__c</errorDisplayField>
+    <errorMessage>Managed Sandbox Name is only relevant for Scheduled Refresh templates.</errorMessage>
+</ValidationRule>

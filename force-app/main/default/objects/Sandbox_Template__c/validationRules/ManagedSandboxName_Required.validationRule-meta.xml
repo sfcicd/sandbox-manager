@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ManagedSandboxName_Required</fullName>
+    <active>true</active>
+    <description>Scheduled Refresh templates manage exactly one fixed sandbox name.</description>
+    <errorConditionFormula>ISPICKVAL(ManagementMode__c, &quot;ScheduledRefresh&quot;) &amp;&amp; ISBLANK(ManagedSandboxName__c)</errorConditionFormula>
+    <errorDisplayField>ManagedSandboxName__c</errorDisplayField>
+    <errorMessage>Managed Sandbox Name is required for scheduled refresh templates.</errorMessage>
+</ValidationRule>

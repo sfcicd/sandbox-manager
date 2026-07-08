@@ -1,0 +1,17 @@
+{
+  "name": "sandbox-manager-workspace",
+  "private": true,
+  "license": "Apache-2.0",
+  "workspaces": [
+    "cli"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sfcicd/sandbox-manager.git"
+  },
+  "scripts": {
+    "lint": "npm --workspace cli run lint",
+    "test": "npm --workspace cli run test",
+    "build": "npm --workspace cli run build"
+  }
+}

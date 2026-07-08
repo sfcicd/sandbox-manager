@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Index_Max_999</fullName>
+    <active>true</active>
+    <description>The three-digit pool index naming scheme supports indices from 001 to 999.</description>
+    <errorConditionFormula>Index__c &gt; 999</errorConditionFormula>
+    <errorDisplayField>Index__c</errorDisplayField>
+    <errorMessage>Sandbox pool index must be 999 or less.</errorMessage>
+</ValidationRule>

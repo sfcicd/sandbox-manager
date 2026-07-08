@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ManagedSandboxName_Max_10</fullName>
+    <active>true</active>
+    <description>Salesforce sandbox names are limited to ten characters.</description>
+    <errorConditionFormula>LEN(ManagedSandboxName__c) &gt; 10</errorConditionFormula>
+    <errorDisplayField>ManagedSandboxName__c</errorDisplayField>
+    <errorMessage>Managed Sandbox Name must be 10 characters or less.</errorMessage>
+</ValidationRule>

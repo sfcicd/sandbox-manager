@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SchedulerInterval_Positive</fullName>
+    <active>true</active>
+    <description>Scheduler interval must be positive.</description>
+    <errorConditionFormula>SchedulerIntervalMinutes__c &lt;= 0</errorConditionFormula>
+    <errorDisplayField>SchedulerIntervalMinutes__c</errorDisplayField>
+    <errorMessage>Scheduler Interval Minutes must be greater than zero.</errorMessage>
+</ValidationRule>

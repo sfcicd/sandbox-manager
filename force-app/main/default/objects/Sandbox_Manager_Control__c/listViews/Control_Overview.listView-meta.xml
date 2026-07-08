@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Control_Overview</fullName>
+    <columns>NAME</columns>
+    <columns>SchedulerIntervalMinutes__c</columns>
+    <columns>NextScheduledRunAt__c</columns>
+    <columns>LastRunStatus__c</columns>
+    <columns>LastSuccessfulRunAt__c</columns>
+    <columns>ConsecutiveFailureCount__c</columns>
+    <columns>DeveloperSandboxCapacity__c</columns>
+    <columns>DeveloperProSandboxCapacity__c</columns>
+    <columns>PartialCopySandboxCapacity__c</columns>
+    <columns>FullSandboxCapacity__c</columns>
+    <filterScope>Everything</filterScope>
+    <label>Control Overview</label>
+</ListView>

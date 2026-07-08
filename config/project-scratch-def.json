@@ -1,0 +1,15 @@
+{
+  "orgName": "Sandbox Manager Development",
+  "edition": "Developer",
+  "language": "en_US",
+  "country": "US",
+  "features": [],
+  "settings": {
+    "deploymentSettings": {
+      "doesSkipAsyncApexValidation": true
+    },
+    "lightningExperienceSettings": {
+      "enableS1DesktopEnabled": true
+    }
+  }
+}

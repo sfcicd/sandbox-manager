@@ -1,0 +1,70 @@
+{
+  "name": "@sfcicd/sandbox-manager",
+  "version": "0.1.3",
+  "description": "Salesforce CLI plugin for managing Sandbox Manager sandboxes.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "author": "Torsten Rost",
+  "homepage": "https://github.com/sfcicd/sandbox-manager#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sfcicd/sandbox-manager.git",
+    "directory": "cli"
+  },
+  "bugs": {
+    "url": "https://github.com/sfcicd/sandbox-manager/issues"
+  },
+  "keywords": [
+    "salesforce",
+    "sf-cli",
+    "salesforce-cli",
+    "sandbox",
+    "devops",
+    "cicd"
+  ],
+  "bin": {
+    "sf-sandbox-manager": "bin/run.js"
+  },
+  "files": [
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "bin",
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "eslint src --ext .ts",
+    "test": "node --test",
+    "prepublishOnly": "npm run build && npm run lint && npm test"
+  },
+  "dependencies": {
+    "@oclif/core": "^4.0.0",
+    "@salesforce/core": "^8.0.0",
+    "@salesforce/sf-plugins-core": "^12.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/sinon": "^17.0.0",
+    "eslint": "^9.0.0",
+    "sinon": "^19.0.0",
+    "typescript": "^5.0.0",
+    "typescript-eslint": "^8.60.1"
+  },
+  "oclif": {
+    "commands": "./dist/commands",
+    "bin": "sf",
+    "topicSeparator": " ",
+    "topics": {
+      "sandbox-manager": {
+        "description": "Claim, install, monitor, and delete Sandbox Manager sandboxes from the CICD sandbox."
+      }
+    }
+  }
+}

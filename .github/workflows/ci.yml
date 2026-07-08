@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The workflow only builds and tests; it never needs write access to the
+# repository, so the GITHUB_TOKEN is restricted to read-only.
+permissions:
+  contents: read
+
+jobs:
+  cli:
+    name: CLI build, lint, test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lint
+      - run: npm test
+      - name: Verify npm tarball contents
+        run: npm --workspace cli pack --dry-run

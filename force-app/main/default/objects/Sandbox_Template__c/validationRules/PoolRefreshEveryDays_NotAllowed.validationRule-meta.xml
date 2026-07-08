@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PoolRefreshEveryDays_NotAllowed</fullName>
+    <active>true</active>
+    <description>Pool templates maintain disposable capacity and are not refreshed on a fixed interval.</description>
+    <errorConditionFormula>ISPICKVAL(ManagementMode__c, &quot;Pool&quot;) &amp;&amp; NOT(ISBLANK(RefreshEveryDays__c)) &amp;&amp; (ISNEW() || ISCHANGED(ManagementMode__c) || ISCHANGED(RefreshEveryDays__c))</errorConditionFormula>
+    <errorDisplayField>RefreshEveryDays__c</errorDisplayField>
+    <errorMessage>Refresh Every Days is only relevant for Scheduled Refresh templates.</errorMessage>
+</ValidationRule>

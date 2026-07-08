@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>DeveloperProCapacity_Positive</fullName>
+    <active>true</active>
+    <description>Developer Pro sandbox capacity must be positive when configured.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(DeveloperProSandboxCapacity__c)), DeveloperProSandboxCapacity__c &lt;= 0)</errorConditionFormula>
+    <errorDisplayField>DeveloperProSandboxCapacity__c</errorDisplayField>
+    <errorMessage>Developer Pro Sandbox Capacity must be blank or greater than zero.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>InitialDelaySeconds__c</fullName>
+    <defaultValue>10</defaultValue>
+    <description>Number of seconds before the first reconciliation run when an API call or template change starts the scheduler and no scheduler job is already waiting.</description>
+    <externalId>false</externalId>
+    <label>Initial Delay Seconds</label>
+    <precision>3</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

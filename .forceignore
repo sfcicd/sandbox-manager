@@ -1,0 +1,16 @@
+**/jsconfig.json
+**/.eslintrc.json
+**/profiles/**
+**/namedCredentials/**
+**/externalCredentials/**
+**/certs/**
+
+# Org-specific authentication artifacts. Subscribers create the External Client
+# App in their own production org (see docs/setup.md, Part B); it is never part
+# of the package.
+**/externalClientApps/**
+**/extlClntAppGlobalOauthSets/**
+**/extlClntAppOauthPolicies/**
+**/extlClntAppOauthSecuritySettings/**
+**/extlClntAppOauthSettings/**
+**/extlClntAppConfigurablePolicies/**

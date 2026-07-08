@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Available_Sandboxes</fullName>
+    <columns>NAME</columns>
+    <columns>SandboxName__c</columns>
+    <columns>Template__c</columns>
+    <columns>Status__c</columns>
+    <columns>LastKnownRemoteStatus__c</columns>
+    <columns>LastSyncAt__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Status__c</field>
+        <operation>equals</operation>
+        <value>Available</value>
+    </filters>
+    <label>Available Sandboxes</label>
+</ListView>

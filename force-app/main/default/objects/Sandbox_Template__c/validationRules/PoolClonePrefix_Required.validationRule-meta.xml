@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PoolClonePrefix_Required</fullName>
+    <active>true</active>
+    <description>Pool templates need a clone prefix so Sandbox Manager can generate indexed sandbox names.</description>
+    <errorConditionFormula>ISPICKVAL(ManagementMode__c, &quot;Pool&quot;) &amp;&amp; ISBLANK(CloneNamePrefix__c)</errorConditionFormula>
+    <errorDisplayField>CloneNamePrefix__c</errorDisplayField>
+    <errorMessage>Clone Name Prefix is required for pool templates.</errorMessage>
+</ValidationRule>

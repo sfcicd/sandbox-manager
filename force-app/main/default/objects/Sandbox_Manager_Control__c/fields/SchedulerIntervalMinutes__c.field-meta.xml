@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SchedulerIntervalMinutes__c</fullName>
+    <defaultValue>5</defaultValue>
+    <description>Number of minutes between normal self-rescheduled reconciliation runs. The package default is 5 minutes when the singleton control record does not exist yet.</description>
+    <externalId>false</externalId>
+    <label>Scheduler Interval Minutes</label>
+    <precision>3</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>
