@@ -12,6 +12,9 @@
   "scripts": {
     "lint": "npm --workspace cli run lint",
     "test": "npm --workspace cli run test",
-    "build": "npm --workspace cli run build"
+    "build": "npm --workspace cli run build",
+    "package:build": "scripts/package-build.sh",
+    "package:promote": "scripts/package-promote.sh",
+    "cli:prepublish-check": "scripts/cli-prepublish-check.sh"
   }
 }

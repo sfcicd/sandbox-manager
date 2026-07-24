@@ -19,7 +19,7 @@ export const packageManifest = {
    * a hostile pull request — aborts instead of installing foreign code.
    */
   subscriberPackageId: '033J50000004KuNIAU',
-  subscriberPackageVersionId: '04tJ50000004jxJIAQ',
+  subscriberPackageVersionId: '04tQy000000XDw9IAG',
   /**
    * Installation key for the unlocked package version above.
    *
@@ -39,8 +39,8 @@ export const packageManifest = {
   version: {
     major: 0,
     minor: 1,
-    patch: 1,
-    build: 1,
+    patch: 2,
+    build: 3,
   },
 } as const;
 
