@@ -134,6 +134,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Sandbox_Manager_Control__c.ProductionMyDomain__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Sandbox_Manager_Control__c.FailureAlertThreshold__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -280,6 +285,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Sandbox_Template__c.ManagementMode__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Sandbox_Template__c.MaxAgeDays__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

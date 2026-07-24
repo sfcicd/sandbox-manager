@@ -162,6 +162,16 @@
                 <identifier>Recordtro_DefaultMaxClaimsPerUser_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.MaxAgeDays__c</fieldItem>
+                <identifier>Recordtro_MaxAgeDays_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-9e43a0bf-bfd4-4df4-b581-f410c105ac94</name>
         <type>Facet</type>
     </flexiPageRegions>

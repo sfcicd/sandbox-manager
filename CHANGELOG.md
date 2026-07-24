@@ -8,6 +8,91 @@ Two artifacts are versioned independently (see
 (`@sfcicd/sandbox-manager`, npm) and the Salesforce unlocked package
 (`SandboxManager`). Entries below name the artifact they apply to.
 
+## [Unreleased]
+
+### Added
+
+- CLI: `sf sandbox-manager claim --alias <name>` logs the developer straight
+  into a freshly claimed sandbox via an interactive `sf org login web` and
+  assigns the alias, instead of requiring a separate manual login step. Only
+  runs for a fresh claim (not an already-claimed ticket) and only without
+  `--json` (a scripted/CI caller can't answer an interactive browser prompt,
+  so `--json` skips it with a warning). A login failure never fails the
+  claim itself — it's reported as a warning with the manual command to retry.
+- Package: `Sandbox_Manager_Control__c.ProductionMyDomain__c` (admin-configured,
+  optional) lets Sandbox Manager build a direct sandbox login URL
+  (`https://<domain>--<sandbox name>.sandbox.my.salesforce.com`) instead of
+  the generic `https://test.salesforce.com` login page. Returned as
+  `loginUrl` by `claim`/`list`/`mine`/`status` and used by the new CLI
+  `--alias` flag above.
+- Package: `Sandbox_Template__c.MaxAgeDays__c` (Pool templates only, optional)
+  bounds how long an unclaimed `Available` sandbox may sit before a fresh
+  replacement is created and the aged one is deleted once the replacement is
+  ready — guarding against Salesforce's 30-day post-creation login freeze and
+  template drift. Capacity limits are respected exactly as before: with no
+  license capacity for a replacement, the aged sandbox is neither created
+  nor deleted, so it keeps serving claims rather than leaving the pool
+  short. See "Pool Sandbox Aging" in the user guide.
+
+### Changed
+
+- Package: `claim` now assigns the most recently created `Available` sandbox
+  for a template (freshest-first) instead of the lowest-index one. This keeps
+  developers away from sandboxes close to Salesforce's 30-day login freeze
+  and closer to the template's latest state, and pairs with the new
+  `MaxAgeDays__c` aging above: claims consume from the fresh end of the pool
+  while aging cleanup retires from the old end.
+
+- Renamed "Ticket" to "Purpose" across CLI, REST API, and UI, since not every
+  project claims sandboxes against a ticketing system:
+  - Package: `Sandbox_Instance__c.Ticket__c` is now labeled "Purpose" in the
+    UI. The API name stays `Ticket__c` — a shipped field's API name can never
+    be renamed — and its description now documents the label/API-name drift
+    for future maintainers.
+  - CLI: `claim`/`delete` gain `--purpose`, the new primary flag; `--ticket`
+    keeps working as a deprecated alias (with a warning) so existing
+    scripts/CI configs are unaffected.
+  - REST API: the `claim`/`delete` JSON bodies accept both `purpose` (new)
+    and `ticket` (legacy) keys — `purpose` wins if both are sent — so direct
+    API integrations from before this rename keep working. Responses now
+    include both `ticket` and `purpose` (same value) for the same reason.
+    The CLI itself now sends both keys on write, so it works against both an
+    upgraded and a not-yet-upgraded package version.
+  - LWC claim component and its Apex controller (`SandboxManagerClaimController`,
+    package-internal only) fully renamed to "Purpose" — no compatibility
+    shim needed there since both ship together in the same package version.
+
+### Fixed
+
+- CLI: Apex REST errors (`{"error": "...", "type": "..."}`, both 400 domain
+  errors and unexpected 500s) no longer print as a raw JSON blob on the
+  console when a command runs without `--json`. jsforce's generic error
+  parser only recognizes Salesforce's own `{ message, errorCode }` shape, so
+  it fell back to using the raw HTTP response body text as the error
+  `message` for our custom shape; `ManagerClient` now unwraps that body into a
+  clean, human-readable `SfError` before it reaches oclif's error printer.
+  `--json` output is unaffected in structure, only its `message` field is now
+  the clean text instead of embedded raw JSON.
+
+- Package: `SandboxManagerScheduler.scheduleAt()` no longer surfaces a spurious
+  "already scheduled" error to `claim`/`delete`/etc. when a concurrent request
+  wins the race to schedule the reconciliation job. The duplicate-job exception
+  is now always treated as success instead of only when a same-transaction
+  `hasWaitingRun()` check (subject to the same race) also happened to see the
+  other job in time; the sandbox claim itself already succeeded before this
+  check ever ran, so the error was misleading rather than informative. The
+  losing transaction also no longer overwrites `NextScheduledRunAt__c` with
+  its own unscheduled guess.
+- Package: `SandboxManagerService.toResult()` now resolves optional field and
+  relationship names via Schema tokens instead of hardcoded string literals.
+  `SObject.getPopulatedFieldsAsMap()` always returns namespace-qualified keys
+  (e.g. `tro__ClaimedBy__r`), even for code compiled inside that same
+  namespace, so the previous unprefixed-literal checks (`'ClaimedBy__r'`,
+  `'LastKnownRemoteStatus__c'`, `'LastSyncAt__c'`, `'LastError__c'`) always
+  evaluated to false. `claimedByName`, `lastKnownRemoteStatus`, and
+  `lastSyncAt` were silently dropped from every CLI/REST/LWC response
+  (e.g. the "Claimed By" column in `sandbox-manager list` was always empty).
+
 ## [CLI 0.1.3 / Package 0.1.1.1] — 2026-07-07
 
 ### Changed

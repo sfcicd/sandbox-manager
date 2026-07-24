@@ -15,7 +15,7 @@ why, see the [README](../README.md). For installation, see the
 - **Pooled sandbox**: A clone created and managed by this app.
 - **Managed singleton sandbox**: The one sandbox owned by a scheduled refresh template.
 - **Available sandbox**: A pooled sandbox that can be claimed.
-- **Claimed sandbox**: A pooled sandbox assigned to a developer for a ticket or feature.
+- **Claimed sandbox**: A pooled sandbox assigned to a developer for a stated purpose (a ticket, project, task, etc.).
 - **Delete requested sandbox**: A sandbox that a developer marked for deletion, but that Salesforce may not allow to be deleted yet.
 
 ## Design Principles
@@ -122,7 +122,7 @@ Local representation of one app-managed sandbox.
 - `LastKnownRemoteStatus__c`
 - `ClaimedBy__c`
 - `ClaimedAt__c`
-- `Ticket__c`
+- `Ticket__c` (labeled "Purpose" in the UI; the API name is frozen post-release)
 - `ClaimDescription__c`
 - `DeleteRequestedAt__c`
 - `LastSyncAt__c`
@@ -246,7 +246,7 @@ adapter rejects the create with an actionable error (enable the feature or use
 CLI:
 
 ```bash
-sf sandbox-manager claim --template dev4x1 --ticket ABC-123 --description "Payment refactor"
+sf sandbox-manager claim --template dev4x1 --purpose ABC-123 --description "Payment refactor"
 ```
 
 Flow:
@@ -255,9 +255,9 @@ Flow:
 2. The app checks permissions and the user's claim limit for the template.
 3. If the claim would require replenishing the pool, the app checks production sandbox license capacity for the template's synchronized LicenseType.
 4. If capacity is exhausted, a normal claim is denied. A forced claim is still allowed and returns a warning.
-5. The app locks the template row, re-checks the claim limit, and finds the lowest-index `Available` sandbox for that template.
+5. The app locks the template row, re-checks the claim limit, and finds the most recently created `Available` sandbox for that template (freshest first, not lowest-index — see [Pool Sandbox Aging](user-guide.md#pool-sandbox-aging-optional)).
 6. The app atomically marks the sandbox as `Claimed`.
-7. The app stores the user, ticket, and description.
+7. The app stores the user, purpose, and description.
 8. If the claim requires a replacement clone, the app advances the existing one-time scheduler run to a few seconds after the claim transaction commits.
 9. The CLI returns the sandbox name and relevant org information.
 
@@ -269,12 +269,12 @@ CLI:
 
 ```bash
 sf sandbox-manager delete --sandbox dev4x1x003
-sf sandbox-manager delete --ticket ABC-123
+sf sandbox-manager delete --purpose ABC-123
 ```
 
 Flow:
 
-1. The developer calls `delete` for a sandbox they claimed, either by sandbox name or by a ticket that resolves to exactly one of their current claims.
+1. The developer calls `delete` for a sandbox they claimed, either by sandbox name or by a purpose that resolves to exactly one of their current claims.
 2. The CLI asks the user to confirm the concrete sandbox name unless `--no-prompt` is supplied.
 3. The app marks the instance as `DeleteRequested`.
 4. The app advances the existing one-time scheduler run so the production delete is attempted shortly after the request transaction commits.
@@ -320,10 +320,10 @@ requests a large pool or deactivates a large template in one step.
 ```bash
 sf sandbox-manager install
 sf sandbox-manager list
-sf sandbox-manager claim --template dev4x1 --ticket ABC-123 --description "..."
+sf sandbox-manager claim --template dev4x1 --purpose ABC-123 --description "..."
 sf sandbox-manager mine
 sf sandbox-manager delete --sandbox dev4x1x003
-sf sandbox-manager delete --ticket ABC-123
+sf sandbox-manager delete --purpose ABC-123
 sf sandbox-manager status --template beta-dataset
 sf sandbox-manager status --sandbox beta
 sf sandbox-manager wait --sandbox beta --timeout 180 --interval 60

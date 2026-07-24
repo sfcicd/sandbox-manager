@@ -781,6 +781,17 @@ public with sharing class SandboxManagerReconciler {
      *
      * Available, WaitingForCapacity, CreateRequested, and Creating records count
      * toward capacity because each one already reserves a pool name and index.
+     *
+     * When MaxAgeDays__c is set, an unclaimed Available sandbox older than that
+     * is still fully claimable (isPoolCapacityStatus/effectiveAvailable still
+     * counts it) but is excluded from effectiveAvailableFresh, the count used to
+     * decide how much *new* capacity to create. That makes the reconciler create
+     * a replacement as if the aged sandbox didn't exist, while the aged sandbox
+     * keeps serving claims in the meantime - never fewer immediately-claimable
+     * sandboxes than desired. Once the replacement completes, effectiveAvailable
+     * (which does count the aged sandbox) exceeds desiredAvailable, and the
+     * existing oldest-first excess cleanup below retires the aged sandbox - it's
+     * old by definition, so it's always the one picked first.
      */
     private void planMissingCapacity(
         List<Sandbox_Instance__c> instanceUpdates,
@@ -800,7 +811,7 @@ public with sharing class SandboxManagerReconciler {
 
         for (Sandbox_Template__c template : [
             SELECT Id, Name, SourceSandboxName__c, CloneNamePrefix__c, DesiredAvailableCount__c,
-                   ReleaseChannel__c, Active__c, SandboxLicenseType__c
+                   ReleaseChannel__c, Active__c, SandboxLicenseType__c, MaxAgeDays__c
             FROM Sandbox_Template__c
             WHERE Active__c = true
             AND ManagementMode__c = 'Pool'
@@ -810,7 +821,9 @@ public with sharing class SandboxManagerReconciler {
                 ? instancesByTemplate.get(template.Id)
                 : new List<Sandbox_Instance__c>();
 
+            Datetime freshnessCutoff = maxAgeCutoff(template.MaxAgeDays__c);
             Integer effectiveAvailable = 0;
+            Integer effectiveAvailableFresh = 0;
             Set<Integer> reservedIndices = new Set<Integer>();
             for (Sandbox_Instance__c sandbox : existing) {
                 Integer sandboxIndex = sandbox.Index__c.intValue();
@@ -820,6 +833,9 @@ public with sharing class SandboxManagerReconciler {
                 reservedIndices.add(sandboxIndex);
                 if (isPoolCapacityStatus(sandbox.Status__c)) {
                     effectiveAvailable++;
+                    if (!isAgedOut(sandbox, freshnessCutoff)) {
+                        effectiveAvailableFresh++;
+                    }
                 }
             }
 
@@ -830,7 +846,7 @@ public with sharing class SandboxManagerReconciler {
                 continue;
             }
 
-            Integer missing = desiredAvailable - effectiveAvailable;
+            Integer missing = desiredAvailable - effectiveAvailableFresh;
             if (missing <= 0) {
                 continue;
             }
@@ -1146,6 +1162,29 @@ public with sharing class SandboxManagerReconciler {
     private Integer reservedSlotsFor(String licenseType) {
         String key = normalizeLicenseType(licenseType);
         return capacitySlotsReservedThisRun.containsKey(key) ? capacitySlotsReservedThisRun.get(key) : 0;
+    }
+
+    /**
+     * @description Returns the cutoff before which an Available sandbox counts as aged out, or null when disabled.
+     */
+    private static Datetime maxAgeCutoff(Decimal maxAgeDays) {
+        if (maxAgeDays == null || maxAgeDays <= 0) {
+            return null;
+        }
+        return System.now().addDays(-maxAgeDays.intValue());
+    }
+
+    /**
+     * @description
+     * Returns true when a currently-serving (Available) sandbox has passed its
+     * template's Max Age Days. In-flight statuses (WaitingForCapacity,
+     * CreateRequested, Creating) are never aged out - they haven't started
+     * serving anyone yet, so there is nothing stale about them.
+     */
+    private static Boolean isAgedOut(Sandbox_Instance__c sandbox, Datetime freshnessCutoff) {
+        return freshnessCutoff != null
+            && sandbox.Status__c == 'Available'
+            && sandbox.CreatedDate < freshnessCutoff;
     }
 
     /**

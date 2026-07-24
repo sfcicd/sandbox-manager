@@ -127,6 +127,26 @@ private class SandboxManagerSurfaceTest {
     }
 
     @IsTest
+    static void restDeletePrefersPurposeKeyOverLegacyTicketKey() {
+        Sandbox_Template__c template = poolTemplate('dev4x1', 0);
+        insert as system template;
+        Sandbox_Instance__c sandbox = instanceRecord(template.Id, 'dev4x1001', 1, 'Claimed');
+        sandbox.ClaimedBy__c = UserInfo.getUserId();
+        sandbox.Ticket__c = 'NEW-1';
+        bypassInsert(sandbox);
+
+        // "ticket" is a decoy that doesn't match any claim; "purpose" does, and
+        // must win so pre-rename and post-rename callers can coexist.
+        RestRequest deleteRequest = request('/services/apexrest/tro/sandbox-manager/v1/delete', 'POST');
+        deleteRequest.requestBody = Blob.valueOf('{"ticket":"NO-MATCH","purpose":"NEW-1"}');
+        RestResponse deleteResponse = executePost(deleteRequest);
+        Map<String, Object> deletePayload = (Map<String, Object>) JSON.deserializeUntyped(deleteResponse.responseBody.toString());
+
+        System.assertEquals('dev4x1001', deletePayload.get('sandboxName'));
+        System.assertEquals('DeleteRequested', deletePayload.get('status'));
+    }
+
+    @IsTest
     static void restSchedulerActionsAndUnsupportedGetReturnExpectedPayloads() {
         RestResponse reconcileResponse = executePost(request('/services/apexrest/tro/sandbox-manager/v1/reconcile', 'POST'));
         Map<String, Object> reconcilePayload = (Map<String, Object>) JSON.deserializeUntyped(reconcileResponse.responseBody.toString());

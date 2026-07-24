@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ScheduledMaxAgeDays_NotAllowed</fullName>
+    <active>true</active>
+    <description>Scheduled Refresh templates manage one named sandbox on their own refresh cycle; pool aging does not apply.</description>
+    <errorConditionFormula>ISPICKVAL(ManagementMode__c, &quot;ScheduledRefresh&quot;) &amp;&amp; NOT(ISBLANK(MaxAgeDays__c)) &amp;&amp; (ISNEW() || ISCHANGED(ManagementMode__c) || ISCHANGED(MaxAgeDays__c))</errorConditionFormula>
+    <errorDisplayField>MaxAgeDays__c</errorDisplayField>
+    <errorMessage>Max Age Days is only relevant for Pool templates.</errorMessage>
+</ValidationRule>

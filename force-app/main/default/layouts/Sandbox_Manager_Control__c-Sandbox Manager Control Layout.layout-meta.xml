@@ -18,6 +18,10 @@
                 <behavior>Edit</behavior>
                 <field>InitialDelaySeconds__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>ProductionMyDomain__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>

@@ -29,6 +29,128 @@ private class SandboxManagerReconcilerTest {
     }
 
     @IsTest
+    static void reconcileCreatesFreshReplacementForAgedAvailableSandboxWithoutDeletingIt() {
+        Sandbox_Template__c template = new Sandbox_Template__c(
+            Name = 'dev4x1',
+            SourceSandboxName__c = 'dev4x1',
+            CloneNamePrefix__c = 'dev4x1',
+            DesiredAvailableCount__c = 1,
+            DefaultMaxClaimsPerUser__c = 1,
+            MaxAgeDays__c = 25,
+            ReleaseChannel__c = 'SalesforceDefault',
+            Active__c = true
+        );
+        insert as system template;
+        Sandbox_Instance__c aged = new Sandbox_Instance__c(
+            Template__c = template.Id,
+            SandboxName__c = 'dev4x1001',
+            Index__c = 1,
+            Status__c = 'Available',
+            SalesforceSandboxId__c = '0GQ000000000001'
+        );
+        bypassInsert(new List<Sandbox_Instance__c>{ aged });
+        Test.setCreatedDate(aged.Id, System.now().addDays(-30));
+
+        Test.startTest();
+        new SandboxManagerReconciler(new FakeProductionApi()).reconcileAllTemplates();
+        Test.stopTest();
+
+        // The aged sandbox is still fully available - the pool never has fewer
+        // immediately-claimable sandboxes than desired just because one is old.
+        Sandbox_Instance__c agedAfter = [SELECT Status__c FROM Sandbox_Instance__c WHERE Id = :aged.Id WITH SYSTEM_MODE];
+        System.assertEquals('Available', agedAfter.Status__c);
+
+        // A fresh replacement was requested as if the aged one didn't count.
+        Sandbox_Instance__c replacement = [
+            SELECT SandboxName__c, Index__c, Status__c
+            FROM Sandbox_Instance__c
+            WHERE Id != :aged.Id
+            WITH SYSTEM_MODE LIMIT 1
+        ];
+        System.assertEquals('dev4x1002', replacement.SandboxName__c);
+        System.assertEquals('Creating', replacement.Status__c);
+    }
+
+    @IsTest
+    static void reconcileRetiresAgedSandboxOnceFreshReplacementIsAvailable() {
+        Sandbox_Template__c template = new Sandbox_Template__c(
+            Name = 'dev4x1',
+            SourceSandboxName__c = 'dev4x1',
+            CloneNamePrefix__c = 'dev4x1',
+            DesiredAvailableCount__c = 1,
+            DefaultMaxClaimsPerUser__c = 1,
+            MaxAgeDays__c = 25,
+            ReleaseChannel__c = 'SalesforceDefault',
+            Active__c = true
+        );
+        insert as system template;
+        Sandbox_Instance__c aged = new Sandbox_Instance__c(
+            Template__c = template.Id,
+            SandboxName__c = 'dev4x1001',
+            Index__c = 1,
+            Status__c = 'Available',
+            SalesforceSandboxId__c = '0GQ000000000001'
+        );
+        Sandbox_Instance__c fresh = new Sandbox_Instance__c(
+            Template__c = template.Id,
+            SandboxName__c = 'dev4x1002',
+            Index__c = 2,
+            Status__c = 'Available',
+            SalesforceSandboxId__c = '0GQ000000000002'
+        );
+        bypassInsert(new List<Sandbox_Instance__c>{ aged, fresh });
+        Test.setCreatedDate(aged.Id, System.now().addDays(-30));
+
+        Test.startTest();
+        new SandboxManagerReconciler(new FakeProductionApi()).reconcileAllTemplates();
+        Test.stopTest();
+
+        // Total available capacity (2) now exceeds desired (1) since the fresh
+        // replacement is up, so the existing oldest-first excess cleanup
+        // retires the aged sandbox - never the other way around.
+        Sandbox_Instance__c agedAfter = [
+            SELECT Status__c, DeleteRequestedAt__c FROM Sandbox_Instance__c WHERE Id = :aged.Id WITH SYSTEM_MODE
+        ];
+        System.assertEquals('DeleteRequested', agedAfter.Status__c);
+        System.assertNotEquals(null, agedAfter.DeleteRequestedAt__c);
+        Sandbox_Instance__c freshAfter = [SELECT Status__c FROM Sandbox_Instance__c WHERE Id = :fresh.Id WITH SYSTEM_MODE];
+        System.assertEquals('Available', freshAfter.Status__c);
+    }
+
+    @IsTest
+    static void reconcileDoesNotTreatInFlightCapacityAsAgedOut() {
+        Sandbox_Template__c template = new Sandbox_Template__c(
+            Name = 'dev4x1',
+            SourceSandboxName__c = 'dev4x1',
+            CloneNamePrefix__c = 'dev4x1',
+            DesiredAvailableCount__c = 1,
+            DefaultMaxClaimsPerUser__c = 1,
+            MaxAgeDays__c = 25,
+            ReleaseChannel__c = 'SalesforceDefault',
+            Active__c = true
+        );
+        insert as system template;
+        Sandbox_Instance__c oldButCreating = new Sandbox_Instance__c(
+            Template__c = template.Id,
+            SandboxName__c = 'dev4x1001',
+            Index__c = 1,
+            Status__c = 'Creating',
+            SalesforceSandboxId__c = '0GQ000000000001',
+            LastKnownRemoteStatus__c = 'Completed'
+        );
+        bypassInsert(new List<Sandbox_Instance__c>{ oldButCreating });
+        Test.setCreatedDate(oldButCreating.Id, System.now().addDays(-30));
+
+        Test.startTest();
+        new SandboxManagerReconciler(new FakeProductionApi()).reconcileAllTemplates();
+        Test.stopTest();
+
+        // A record that hasn't started serving anyone yet is never "aged out",
+        // no matter how old CreatedDate is, so no extra replacement is created.
+        System.assertEquals(1, [SELECT COUNT() FROM Sandbox_Instance__c WITH SYSTEM_MODE]);
+    }
+
+    @IsTest
     static void reconcileDefersCreatesBeyondPerRunCalloutBudgetAndContinuesNextRun() {
         SandboxManagerReconciler.maxMutatingCalloutsPerRun = 1;
         Sandbox_Template__c template = new Sandbox_Template__c(

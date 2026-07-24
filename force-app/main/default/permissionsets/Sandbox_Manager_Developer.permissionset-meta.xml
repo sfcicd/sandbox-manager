@@ -241,6 +241,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Sandbox_Template__c.MaxAgeDays__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Sandbox_Template__c.NextRefreshAt__c</field>
         <readable>true</readable>
     </fieldPermissions>

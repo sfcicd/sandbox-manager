@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ProductionMyDomain__c</fullName>
+    <description>Production My Domain name, e.g. "my-domain" for https://my-domain.my.salesforce.com (the same value used for the Sandbox_Manager_Production Named Credential URL). Used to build a direct sandbox login URL for each managed sandbox. The https:// prefix and .my.salesforce.com suffix are stripped automatically if entered. Leave blank to fall back to the generic https://test.salesforce.com login page.</description>
+    <externalId>false</externalId>
+    <label>Production My Domain</label>
+    <length>80</length>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

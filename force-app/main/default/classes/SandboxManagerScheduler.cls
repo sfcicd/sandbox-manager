@@ -193,10 +193,14 @@ global with sharing class SandboxManagerScheduler implements Schedulable {
             // Concurrent API calls can both observe "no waiting scheduler" before
             // either transaction commits its System.schedule() call. Salesforce
             // then raises a duplicate job-name exception for the slower
-            // transaction. If a waiting scheduler now exists, the desired state is
-            // already true and the caller should continue normally.
-            if (isDuplicateScheduleException(ex) && hasWaitingRun()) {
-                SandboxManagerControl.recordScheduledRun(runAt);
+            // transaction. That exception is only possible because a job with
+            // JOB_NAME is already active, so the desired state is already true
+            // regardless of whether hasWaitingRun() has caught up yet - checking
+            // it here just reintroduces the same race as a false negative.
+            // runAt was this transaction's own request and was never actually
+            // scheduled, so it must not be recorded: the transaction that won the
+            // race already recorded its own (possibly quite different) runAt.
+            if (isDuplicateScheduleException(ex)) {
                 return null;
             }
             throw ex;

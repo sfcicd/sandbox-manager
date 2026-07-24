@@ -28,7 +28,7 @@ export default class Mine extends SfCommand<ClaimResult[]> {
         { key: 'templateName', name: 'Template' },
         { key: 'sandboxName', name: 'Sandbox' },
         { key: 'status', name: 'Status' },
-        { key: 'ticket', name: 'Ticket' },
+        { key: 'purpose', name: 'Purpose' },
       ],
     });
     return result;

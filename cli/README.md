@@ -31,12 +31,12 @@ sf sandbox-manager install --target-org <cicd>
 sf sandbox-manager install   --target-org <cicd>
 sf sandbox-manager list      --target-org <cicd>
 sf sandbox-manager mine      --target-org <cicd>
-sf sandbox-manager claim     --target-org <cicd> --template dev4x1 --ticket ABC-123 --description "..."
+sf sandbox-manager claim     --target-org <cicd> --template dev4x1 --purpose ABC-123 --description "..."
 sf sandbox-manager status    --target-org <cicd> --template dev4x1
 sf sandbox-manager status    --target-org <cicd> --sandbox  dev4x1x001
 sf sandbox-manager wait      --target-org <cicd> --sandbox  dev4x1x001 --timeout 180 --interval 60
 sf sandbox-manager delete    --target-org <cicd> --sandbox  dev4x1x001
-sf sandbox-manager delete    --target-org <cicd> --ticket   ABC-123
+sf sandbox-manager delete    --target-org <cicd> --purpose  ABC-123
 ```
 
 See the [full documentation](https://github.com/sfcicd/sandbox-manager#readme).

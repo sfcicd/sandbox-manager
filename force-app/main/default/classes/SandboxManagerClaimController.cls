@@ -81,13 +81,13 @@ public with sharing class SandboxManagerClaimController {
     @AuraEnabled
     public static SandboxManagerService.SandboxResult claimSandbox(
         String templateName,
-        String ticket,
+        String purpose,
         String description,
         Boolean force
     ) {
         SandboxManagerService.ClaimRequest request = new SandboxManagerService.ClaimRequest();
         request.templateName = templateName;
-        request.ticket = ticket;
+        request.purpose = purpose;
         request.description = description;
         request.force = force;
         return new SandboxManagerService().claim(request);

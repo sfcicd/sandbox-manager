@@ -60,8 +60,15 @@ global with sharing class SandboxManagerRestResource {
             if (action == 'delete') {
                 Map<String, Object> payload = (Map<String, Object>) JSON.deserializeUntyped(body);
                 SandboxManagerService.SandboxResult result;
-                if (payload.containsKey('ticket') && !String.isBlank((String) payload.get('ticket'))) {
-                    result = service.requestDeleteByTicket((String) payload.get('ticket'));
+                // Prefer the new "purpose" key; fall back to the legacy "ticket"
+                // key so callers that integrated directly against the REST API
+                // before the Purpose relabeling keep working unchanged.
+                String purposeValue = (String) payload.get('purpose');
+                if (String.isBlank(purposeValue)) {
+                    purposeValue = (String) payload.get('ticket');
+                }
+                if (!String.isBlank(purposeValue)) {
+                    result = service.requestDeleteByTicket(purposeValue);
                 } else {
                     result = service.requestDelete((String) payload.get('sandboxName'));
                 }

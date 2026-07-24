@@ -54,6 +54,11 @@ public with sharing class SandboxManagerControl {
          * @description Configured production Full sandbox entitlement, or null when unrestricted locally.
          */
         private Integer fullSandboxCapacity;
+        /**
+         * @description Production My Domain name (e.g. "my-domain"), or null when not configured.
+         * Used to build a direct sandbox login URL instead of falling back to test.salesforce.com.
+         */
+        public String productionMyDomain { get; private set; }
 
         /**
          * @description Creates an immutable settings snapshot from raw control-record values.
@@ -64,7 +69,8 @@ public with sharing class SandboxManagerControl {
             Integer developerSandboxCapacity,
             Integer developerProSandboxCapacity,
             Integer partialCopySandboxCapacity,
-            Integer fullSandboxCapacity
+            Integer fullSandboxCapacity,
+            String productionMyDomain
         ) {
             this.schedulerIntervalMinutes = schedulerIntervalMinutes;
             this.initialDelaySeconds = initialDelaySeconds;
@@ -72,6 +78,7 @@ public with sharing class SandboxManagerControl {
             this.developerProSandboxCapacity = developerProSandboxCapacity;
             this.partialCopySandboxCapacity = partialCopySandboxCapacity;
             this.fullSandboxCapacity = fullSandboxCapacity;
+            this.productionMyDomain = productionMyDomain;
         }
 
         /**
@@ -145,7 +152,8 @@ public with sharing class SandboxManagerControl {
             positiveIntegerOrNull(control.DeveloperSandboxCapacity__c),
             positiveIntegerOrNull(control.DeveloperProSandboxCapacity__c),
             positiveIntegerOrNull(control.PartialCopySandboxCapacity__c),
-            positiveIntegerOrNull(control.FullSandboxCapacity__c)
+            positiveIntegerOrNull(control.FullSandboxCapacity__c),
+            normalizeMyDomain(control.ProductionMyDomain__c)
         );
     }
 
@@ -272,8 +280,27 @@ public with sharing class SandboxManagerControl {
             null,
             null,
             null,
+            null,
             null
         );
+    }
+
+    /**
+     * @description
+     * Normalizes an admin-entered My Domain value into just the domain prefix
+     * (e.g. "my-domain"), tolerating a pasted full URL. Returns null when blank
+     * so callers can fall back to a generic sandbox login page.
+     */
+    private static String normalizeMyDomain(String rawValue) {
+        if (String.isBlank(rawValue)) {
+            return null;
+        }
+        String value = rawValue.trim();
+        value = value.removeStartIgnoreCase('https://');
+        value = value.removeStartIgnoreCase('http://');
+        value = value.removeEnd('/');
+        value = value.removeEndIgnoreCase('.my.salesforce.com');
+        return String.isBlank(value) ? null : value;
     }
 
     /**
@@ -311,7 +338,8 @@ public with sharing class SandboxManagerControl {
                 DeveloperSandboxCapacity__c, DeveloperProSandboxCapacity__c,
                 PartialCopySandboxCapacity__c, FullSandboxCapacity__c,
                 ConsecutiveFailureCount__c, LastErrorMessage__c,
-                AlertEmailRecipients__c, FailureAlertThreshold__c, FailureAlertSent__c
+                AlertEmailRecipients__c, FailureAlertThreshold__c, FailureAlertSent__c,
+                ProductionMyDomain__c
             FROM Sandbox_Manager_Control__c
             WHERE Name = :DEFAULT_RECORD_NAME
             WITH SYSTEM_MODE ORDER BY CreatedDate ASC

@@ -167,10 +167,25 @@ Normal claims protect the reserved pool. If claiming a sandbox would require a r
 Users can intentionally consume reserved capacity with force:
 
 ```bash
-sf sandbox-manager claim --target-org project-cicd --template dev4x1 --ticket ABC-123 --force
+sf sandbox-manager claim --target-org project-cicd --template dev4x1 --purpose ABC-123 --force
 ```
 
 The GUI claim component also includes a `Force claim` checkbox. Capacity is checked synchronously before the claim is committed, so `--force` can be required even though clone creation itself is asynchronous. After a successful claim that requires replenishment, Sandbox Manager advances its next one-time scheduler run to a few seconds after commit. Forced claims still write warnings, and normal scheduler runs keep retrying clone creation while production capacity is unavailable.
+
+## Pool Sandbox Aging (Optional)
+
+Unclaimed pool sandboxes can sit idle for a long time, which causes two problems: Salesforce freezes any user who hasn't logged into a sandbox within 30 days of its creation, and the sandbox may drift out of sync as the source template evolves. Set `Max Age Days` on a Pool template (blank disables aging) to bound how long an unclaimed `Available` sandbox may serve before it is replaced.
+
+Reconciliation treats an aged `Available` sandbox as if it doesn't count toward `Desired Available Count` for the purpose of deciding whether to create more capacity — so a fresh replacement is requested exactly as if the pool were short — while the aged sandbox keeps serving claims normally in the meantime. Only once the fresh replacement actually completes (bringing total available capacity above the desired count) is the aged sandbox deleted, using the same oldest-first cleanup that already trims excess capacity when `Desired Available Count` is reduced. This means:
+
+- The pool never has fewer immediately-claimable sandboxes than desired just because one aged out.
+- If production license capacity is exhausted, no replacement is created and the aged sandbox is never deleted either — an aged sandbox is always better than none.
+
+Claims are assigned the most recently created `Available` sandbox for the template (not the lowest index), so a developer is never handed a sandbox that is close to aging out; claims consume from the "fresh" end of the pool while aging cleanup retires from the "old" end.
+
+## Sandbox Login URL (Optional)
+
+Set `Production My Domain` on the singleton `Sandbox Manager Control` record (e.g. `my-domain`, for `https://my-domain.my.salesforce.com`) to let Sandbox Manager build a direct login URL for each managed sandbox (`https://my-domain--<sandbox name>.sandbox.my.salesforce.com`). A pasted full URL is normalized automatically. This URL is returned by `claim`, `list`, `mine`, and `status`, and is what `sf sandbox-manager claim --alias` (below) uses to log in. Leave it blank to fall back to the generic `https://test.salesforce.com` sandbox login page.
 
 ## Preview and Non-Preview Clones
 
@@ -206,7 +221,7 @@ The package also includes a `Sandbox Instance Record Page` Lightning record page
 The component requires:
 
 - Template
-- Ticket
+- Purpose
 - Optional description
 - Optional force flag when the user intentionally wants to claim even though the pool cannot currently be replenished
 
@@ -236,8 +251,23 @@ sf org login web --alias project-cicd --instance-url https://test.salesforce.com
 Claim a sandbox:
 
 ```bash
-sf sandbox-manager claim --target-org project-cicd --template dev4x1 --ticket ABC-123 --description "Payment refactor"
+sf sandbox-manager claim --target-org project-cicd --template dev4x1 --purpose ABC-123 --description "Payment refactor"
 ```
+
+> **Renamed from `--ticket`:** `--purpose` replaces `--ticket` because not every
+> project claims sandboxes against a ticketing system. `--ticket` still works
+> as a deprecated alias (with a warning) for existing scripts and CI configs,
+> and the REST API still accepts a `ticket` JSON key too. The underlying field
+> is still API-named `Ticket__c` — a shipped field's API name can't be renamed
+> — only its label changed to "Purpose".
+
+Claim a sandbox and log in to it immediately with an alias, instead of authenticating manually afterward:
+
+```bash
+sf sandbox-manager claim --target-org project-cicd --template dev4x1 --purpose ABC-123 --alias my-sandbox
+```
+
+This opens the same interactive `sf org login web` browser flow as authenticating manually, so the developer still enters their own credentials. It runs only for a freshly claimed sandbox (not when the purpose already had a claim), and only without `--json` (an interactive browser prompt can't be answered by a scripted/CI caller, so `--json` skips it with a warning instead). If the login doesn't complete, the claim itself still succeeds; a warning explains how to log in manually. See [Sandbox Login URL](#sandbox-login-url-optional) for how the login destination is chosen.
 
 List pool availability:
 
@@ -257,11 +287,11 @@ Request deletion of a claimed sandbox:
 sf sandbox-manager delete --target-org project-cicd --sandbox dev4x1x001
 ```
 
-You can also delete by ticket when exactly one currently claimed sandbox for
-that ticket belongs to your user:
+You can also delete by purpose when exactly one currently claimed sandbox for
+that purpose belongs to your user:
 
 ```bash
-sf sandbox-manager delete --target-org project-cicd --ticket ABC-123
+sf sandbox-manager delete --target-org project-cicd --purpose ABC-123
 ```
 
 Both variants prompt for confirmation and show the concrete sandbox name before
@@ -322,7 +352,7 @@ Admins should monitor:
 
 - `Sandbox Manager Control`: scheduler timing, last run status, last error, and next scheduled run
 - `Sandbox Templates`: pool and scheduled refresh configuration
-- `Sandbox Instances`: current local state, claim owner, ticket, remote status, last sync timestamp, and last error
+- `Sandbox Instances`: current local state, claim owner, purpose, remote status, last sync timestamp, and last error
 - `Sandbox User Limits`: optional per-user limit overrides
 
 If production access fails, the app keeps local state and retries during the next reconciliation run. Admins should check `Last Error` on the affected sandbox instance, or the scheduler health fields on `Sandbox Manager Control` for broader infrastructure failures.
@@ -405,10 +435,13 @@ Claim request body:
 ```json
 {
   "templateName": "dev4x1",
-  "ticket": "ABC-123",
+  "purpose": "ABC-123",
   "description": "Payment refactor"
 }
 ```
+
+> `ticket` is also still accepted, for callers integrated before the
+> `--ticket` → `--purpose` rename. `purpose` wins if both are sent.
 
 Delete request body:
 
@@ -418,12 +451,12 @@ Delete request body:
 }
 ```
 
-Alternatively, ticket-based deletion is supported for the authenticated user's
+Alternatively, purpose-based deletion is supported for the authenticated user's
 unique active claim:
 
 ```json
 {
-  "ticket": "ABC-123"
+  "purpose": "ABC-123"
 }
 ```
 

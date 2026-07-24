@@ -49,7 +49,8 @@ Setup has three parts:
 [ ] C1  Create one or more Sandbox Template records
 [ ] C2  Configure license capacity (optional but recommended)
 [ ] C3  Configure failure alerts (optional)
-[ ] C4  Start reconciliation
+[ ] C4  Configure sandbox login URL (optional)
+[ ] C5  Start reconciliation
 ```
 
 ---
@@ -379,7 +380,18 @@ On the **Sandbox Manager Control** record:
 You are emailed once per failure streak and again only after a run succeeds and a
 new streak forms. Make sure org email deliverability is enabled.
 
-### C4. Start reconciliation
+### C4. Configure sandbox login URL (optional)
+
+On the **Sandbox Manager Control** record, set **Production My Domain** to the
+same My Domain name used for the `Sandbox_Manager_Production` Named Credential
+URL in B5 (e.g. `my-domain`, without `https://` or `.my.salesforce.com` — both
+are stripped automatically if pasted). This lets `claim`/`list`/`mine`/`status`
+return a direct sandbox login URL, and lets
+`sf sandbox-manager claim --alias <name>` log the developer straight into the
+sandbox it just claimed. Leave blank to fall back to the generic
+`https://test.salesforce.com` sandbox login page.
+
+### C5. Start reconciliation
 
 Reconciliation self-schedules. Any read-only CLI/API call (e.g.
 `sf sandbox-manager list`) ensures the scheduler is running, or an admin can call

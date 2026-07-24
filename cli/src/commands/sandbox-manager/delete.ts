@@ -14,9 +14,12 @@ export default class Delete extends SfCommand<ClaimResult> {
       required: false,
       summary: 'Sandbox name to delete.',
     }),
-    ticket: Flags.string({
+    purpose: Flags.string({
       required: false,
-      summary: 'Ticket or work item reference for exactly one sandbox claimed by the current user.',
+      summary: 'Purpose reference for exactly one sandbox claimed by the current user.',
+      // See claim.ts's --purpose flag for why --ticket is kept as an alias.
+      aliases: ['ticket'],
+      deprecateAliases: true,
     }),
     'no-prompt': Flags.boolean({
       required: false,
@@ -36,11 +39,11 @@ export default class Delete extends SfCommand<ClaimResult> {
   public async run(): Promise<ClaimResult> {
     const { flags } = await this.parse(Delete);
 
-    this.validateTarget(flags.sandbox, flags.ticket);
+    this.validateTarget(flags.sandbox, flags.purpose);
     const client = new ManagerClient(flags['target-org'], {
       allowSourceDeploy: flags.dev,
     });
-    const sandboxName = flags.sandbox ?? await this.resolveSandboxNameForTicket(client, flags.ticket);
+    const sandboxName = flags.sandbox ?? await this.resolveSandboxNameForPurpose(client, flags.purpose);
 
     await this.confirmDelete(sandboxName, flags['no-prompt']);
     const result = await client.delete({ sandboxName });
@@ -49,37 +52,37 @@ export default class Delete extends SfCommand<ClaimResult> {
     return result;
   }
 
-  private validateTarget(sandbox?: string, ticket?: string): void {
-    if (!sandbox && !ticket) {
-      throw new SfError('Provide either --sandbox or --ticket.');
+  private validateTarget(sandbox?: string, purpose?: string): void {
+    if (!sandbox && !purpose) {
+      throw new SfError('Provide either --sandbox or --purpose.');
     }
-    if (sandbox && ticket) {
-      throw new SfError('Use either --sandbox or --ticket, not both.');
+    if (sandbox && purpose) {
+      throw new SfError('Use either --sandbox or --purpose, not both.');
     }
   }
 
-  private async resolveSandboxNameForTicket(client: ManagerClient, ticket?: string): Promise<string> {
-    if (!ticket) {
-      throw new SfError('Ticket is required.');
+  private async resolveSandboxNameForPurpose(client: ManagerClient, purpose?: string): Promise<string> {
+    if (!purpose) {
+      throw new SfError('Purpose is required.');
     }
     const matchingClaims = (await client.mine()).filter((sandbox) => (
-      sandbox.status === 'Claimed' && sandbox.ticket === ticket
+      sandbox.status === 'Claimed' && sandbox.purpose === purpose
     ));
     if (matchingClaims.length === 0) {
       throw new SfError(
-        `No claimed sandbox for ticket ${ticket} belongs to your user.`,
-        'SandboxDeleteTicketNotFound'
+        `No claimed sandbox for purpose ${purpose} belongs to your user.`,
+        'SandboxDeletePurposeNotFound'
       );
     }
     if (matchingClaims.length > 1) {
       throw new SfError(
-        `Ticket ${ticket} matches multiple claimed sandboxes: ${matchingClaims.map((sandbox) => sandbox.sandboxName).join(', ')}. Delete by sandbox name instead.`,
-        'SandboxDeleteTicketAmbiguous'
+        `Purpose ${purpose} matches multiple claimed sandboxes: ${matchingClaims.map((sandbox) => sandbox.sandboxName).join(', ')}. Delete by sandbox name instead.`,
+        'SandboxDeletePurposeAmbiguous'
       );
     }
     const sandboxName = matchingClaims[0].sandboxName;
     if (!sandboxName) {
-      throw new SfError(`Ticket ${ticket} resolved to a claim without a sandbox name.`);
+      throw new SfError(`Purpose ${purpose} resolved to a claim without a sandbox name.`);
     }
     return sandboxName;
   }

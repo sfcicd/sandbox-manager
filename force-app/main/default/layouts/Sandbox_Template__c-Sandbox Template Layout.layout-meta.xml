@@ -55,6 +55,10 @@
                 <behavior>Required</behavior>
                 <field>DefaultMaxClaimsPerUser__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>MaxAgeDays__c</field>
+            </layoutItems>
         </layoutColumns>
         <style>TwoColumnsTopToBottom</style>
     </layoutSections>

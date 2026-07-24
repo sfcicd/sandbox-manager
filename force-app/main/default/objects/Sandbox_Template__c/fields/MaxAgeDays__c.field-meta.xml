@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>MaxAgeDays__c</fullName>
+    <description>Pool templates only. Days after creation an unclaimed Available sandbox may sit before a fresh replacement is created and the old one deleted once ready. Guards against Salesforce's 30-day login freeze and template drift. Blank disables aging.</description>
+    <externalId>false</externalId>
+    <label>Max Age Days</label>
+    <precision>4</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

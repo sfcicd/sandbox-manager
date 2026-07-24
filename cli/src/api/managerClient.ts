@@ -11,23 +11,26 @@ import { packageManifest } from '../packageManifest.js';
  */
 export type ClaimOptions = {
   template: string;
-  ticket: string;
+  purpose: string;
   description?: string;
   force?: boolean;
 };
 
 export type DeleteOptions = {
   sandboxName?: string;
-  ticket?: string;
+  purpose?: string;
 };
 
 export type ClaimResult = {
   sandboxInstanceId?: string;
   templateName?: string;
   sandboxName?: string;
+  loginUrl?: string;
   status: string;
   ready?: boolean;
+  /** @deprecated Pre-rename field name, still populated. Prefer `purpose`. */
   ticket?: string;
+  purpose?: string;
   description?: string;
   claimedByName?: string;
   claimedAt?: string;
@@ -100,17 +103,24 @@ export class ManagerClient {
   public async claim(options: ClaimOptions): Promise<ClaimResult> {
     return this.post<ClaimResult>('claim', {
       templateName: options.template,
-      ticket: options.ticket,
+      purpose: options.purpose,
+      // Also send the legacy "ticket" key so this CLI keeps working against
+      // an older, not-yet-upgraded package version that only recognizes it.
+      ticket: options.purpose,
       description: options.description,
       force: options.force,
     });
   }
 
   public async delete(options: DeleteOptions): Promise<ClaimResult> {
-    if (!options.sandboxName && !options.ticket) {
-      throw new SfError('Sandbox name or ticket is required.');
+    if (!options.sandboxName && !options.purpose) {
+      throw new SfError('Sandbox name or purpose is required.');
     }
-    return this.post<ClaimResult>('delete', options);
+    return this.post<ClaimResult>('delete', {
+      sandboxName: options.sandboxName,
+      purpose: options.purpose,
+      ticket: options.purpose,
+    });
   }
 
   public async list(): Promise<ClaimResult[]> {
@@ -257,15 +267,46 @@ export class ManagerClient {
       this.assertSourceDeployAllowedWhenNoPackage(connection, packageCheck);
       return result;
     } catch (error) {
-      if (!this.looksLikeMissingPackageEndpoint(error)) {
-        throw error;
+      if (this.looksLikeMissingPackageEndpoint(error)) {
+        throw new SfError(
+          await this.packageInstallMessage(connection),
+          'SandboxManagerPackageMissingOrOutdated'
+        );
       }
 
-      throw new SfError(
-        await this.packageInstallMessage(connection),
-        'SandboxManagerPackageMissingOrOutdated'
-      );
+      throw this.parseServerError(error) ?? error;
     }
+  }
+
+  /**
+   * Unwraps the Apex REST error body (`SandboxManagerRestResource.writeError`
+   * returns `{ error, type }`) into a clean SfError.
+   *
+   * jsforce's generic error parser only recognizes Salesforce's own
+   * `{ message, errorCode }` shape (or an array of those). Our shape doesn't
+   * match, so jsforce falls back to using the raw HTTP response body text as
+   * the thrown error's `message` - without this, every claim/delete/etc.
+   * failure would print that raw JSON blob instead of a readable message
+   * whenever the command runs without --json.
+   */
+  private parseServerError(error: unknown): SfError | undefined {
+    const rawMessage = error instanceof Error ? error.message : undefined;
+    if (!rawMessage) {
+      return undefined;
+    }
+
+    let parsed: { error?: unknown; type?: unknown };
+    try {
+      parsed = JSON.parse(rawMessage) as { error?: unknown; type?: unknown };
+    } catch {
+      return undefined;
+    }
+
+    if (typeof parsed.error !== 'string') {
+      return undefined;
+    }
+    const name = typeof parsed.type === 'string' ? parsed.type : 'SandboxManagerServerError';
+    return new SfError(parsed.error, name);
   }
 
   private async compatibleInstalledPackageOrUndefined(connection: Connection): Promise<PackageCheck> {

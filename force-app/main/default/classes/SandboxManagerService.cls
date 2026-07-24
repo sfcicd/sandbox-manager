@@ -13,6 +13,15 @@ public with sharing class SandboxManagerService {
     private final SandboxProductionApi productionApi;
 
     /**
+     * @description
+     * Memoizes the control record's Production My Domain for the duration of
+     * this transaction so building login URLs for many rows (e.g. listPool())
+     * costs one settings lookup instead of one per row.
+     */
+    private static String cachedProductionMyDomain;
+    private static Boolean productionMyDomainLoaded = false;
+
+    /**
      * @description Request payload used by REST, LWC, and tests for claim operations.
      */
     public class ClaimRequest {
@@ -22,9 +31,21 @@ public with sharing class SandboxManagerService {
         @AuraEnabled public String templateName { get; set; }
 
         /**
-         * @description Work item reference that identifies why the sandbox is claimed.
+         * @description
+         * Legacy JSON property name for the purpose reference, kept so existing
+         * REST callers deserializing `{"ticket": "..."}` keep working. Maps to
+         * the Ticket__c field, whose API name can't be renamed post-release even
+         * though its label is now "Purpose". Prefer `purpose` below for new code.
          */
         @AuraEnabled public String ticket { get; set; }
+
+        /**
+         * @description
+         * Preferred purpose reference, matching the CLI's --purpose flag and the
+         * field's "Purpose" label. When both this and `ticket` are supplied,
+         * this one wins; see effectivePurpose().
+         */
+        @AuraEnabled public String purpose { get; set; }
 
         /**
          * @description Optional free-text claim description.
@@ -35,6 +56,13 @@ public with sharing class SandboxManagerService {
          * @description Allows a claim even when replacement pool capacity cannot currently be created.
          */
         @AuraEnabled public Boolean force { get; set; }
+
+        /**
+         * @description Resolves the purpose value regardless of which of `purpose`/`ticket` the caller populated.
+         */
+        public String effectivePurpose() {
+            return String.isNotBlank(purpose) ? purpose : ticket;
+        }
     }
 
     /**
@@ -57,6 +85,14 @@ public with sharing class SandboxManagerService {
         @AuraEnabled public String sandboxName { get; set; }
 
         /**
+         * @description
+         * Direct sandbox login URL (https://<production-my-domain>--<sandbox
+         * name>.sandbox.my.salesforce.com), or null when Production My Domain is
+         * not configured on the control record.
+         */
+        @AuraEnabled public String loginUrl { get; set; }
+
+        /**
          * @description Local lifecycle status or aggregate template status.
          */
         @AuraEnabled public String status { get; set; }
@@ -67,9 +103,16 @@ public with sharing class SandboxManagerService {
         @AuraEnabled public Boolean ready { get; set; }
 
         /**
-         * @description Ticket associated with the current claim.
+         * @description
+         * Purpose reference associated with the current claim, under the legacy
+         * JSON key name (see ClaimRequest.ticket). Mirrors `purpose` below.
          */
         @AuraEnabled public String ticket { get; set; }
+
+        /**
+         * @description Purpose reference associated with the current claim; the preferred field going forward.
+         */
+        @AuraEnabled public String purpose { get; set; }
 
         /**
          * @description Claim description associated with the current claim.
@@ -184,7 +227,14 @@ public with sharing class SandboxManagerService {
 
     /**
      * @description
-     * Claims the lowest-index available sandbox for a template.
+     * Claims the most recently created available sandbox for a template.
+     *
+     * Freshest-first (not lowest-index) claiming keeps developers away from
+     * sandboxes that are close to Salesforce's 30-day post-creation login
+     * freeze and closer to the template's latest state. It also pairs with
+     * MaxAgeDays__c-driven pool aging: reconciliation trims the *oldest*
+     * unclaimed capacity first, so claims consuming from the fresh end and
+     * aging trimming from the old end never compete for the same sandbox.
      *
      * The method enforces the per-user claim limit, locks the selected sandbox row
      * before updating it, and requests an immediate asynchronous reconciliation
@@ -216,7 +266,7 @@ public with sharing class SandboxManagerService {
             WHERE Template__c = :template.Id
             AND ClaimedBy__c = :currentUserId
             AND Status__c = 'Claimed'
-            AND Ticket__c = :request.ticket
+            AND Ticket__c = :request.effectivePurpose()
             WITH SYSTEM_MODE ORDER BY ClaimedAt__c ASC NULLS LAST, CreatedDate ASC
             LIMIT 1
         ];
@@ -266,7 +316,7 @@ public with sharing class SandboxManagerService {
             FROM Sandbox_Instance__c
             WHERE Template__c = :template.Id
             AND Status__c = 'Available'
-            WITH SYSTEM_MODE ORDER BY Index__c ASC
+            WITH SYSTEM_MODE ORDER BY CreatedDate DESC, Index__c ASC
             LIMIT 1
         ];
         if (candidates.isEmpty()) {
@@ -285,7 +335,7 @@ public with sharing class SandboxManagerService {
         sandbox.Status__c = 'Claimed';
         sandbox.ClaimedBy__c = currentUserId;
         sandbox.ClaimedAt__c = System.now();
-        sandbox.Ticket__c = request.ticket;
+        sandbox.Ticket__c = request.effectivePurpose();
         sandbox.ClaimDescription__c = request.description;
         SandboxManagerDmlGuard.enableBypass();
         try {
@@ -367,29 +417,34 @@ public with sharing class SandboxManagerService {
 
     /**
      * @description
-     * Resolves a delete request by ticket for the running user's active claims.
+     * Resolves a delete request by purpose for the running user's active claims.
      *
-     * Ticket-based deletion is intentionally user-scoped and requires exactly one
-     * matching claimed sandbox. That prevents a broad or reused ticket value from
+     * Purpose-based deletion is intentionally user-scoped and requires exactly one
+     * matching claimed sandbox. That prevents a broad or reused purpose value from
      * deleting another user's sandbox or choosing unpredictably between multiple
      * sandboxes owned by the same user.
+     *
+     * Named ...ByTicket (not ...ByPurpose) purely for historical reasons: this
+     * method predates the Purpose relabeling and is public-but-not-global, so
+     * renaming it carries no external compatibility risk - it just hasn't been
+     * done. The parameter matches Ticket__c, whose API name is likewise frozen.
      */
-    public SandboxResult requestDeleteByTicket(String ticket) {
-        if (String.isBlank(ticket)) {
-            throw new SandboxManagerException('Ticket is required.');
+    public SandboxResult requestDeleteByTicket(String purpose) {
+        if (String.isBlank(purpose)) {
+            throw new SandboxManagerException('Purpose is required.');
         }
 
         List<Sandbox_Instance__c> sandboxes = [
             SELECT Id, SandboxName__c
             FROM Sandbox_Instance__c
-            WHERE Ticket__c = :ticket
+            WHERE Ticket__c = :purpose
             AND ClaimedBy__c = :UserInfo.getUserId()
             AND Status__c = 'Claimed'
             WITH SYSTEM_MODE ORDER BY ClaimedAt__c ASC NULLS LAST, CreatedDate ASC
             LIMIT 2
         ];
         if (sandboxes.isEmpty()) {
-            throw new SandboxManagerException('No claimed sandbox for ticket ' + ticket + ' belongs to your user.');
+            throw new SandboxManagerException('No claimed sandbox for purpose ' + purpose + ' belongs to your user.');
         }
         if (sandboxes.size() > 1) {
             List<String> names = new List<String>();
@@ -397,7 +452,7 @@ public with sharing class SandboxManagerService {
                 names.add(sandbox.SandboxName__c);
             }
             throw new SandboxManagerException(
-                'Ticket ' + ticket + ' matches multiple claimed sandboxes owned by your user: ' +
+                'Purpose ' + purpose + ' matches multiple claimed sandboxes owned by your user: ' +
                 String.join(names, ', ') +
                 '. Delete by sandbox name instead.'
             );
@@ -660,25 +715,54 @@ public with sharing class SandboxManagerService {
         result.sandboxInstanceId = sandbox.Id;
         result.templateName = templateName;
         result.sandboxName = sandbox.SandboxName__c;
+        result.loginUrl = loginUrlFor(sandbox.SandboxName__c);
         result.status = sandbox.Status__c;
         result.ready = sandbox.Status__c == 'Available';
         result.ticket = sandbox.Ticket__c;
+        result.purpose = sandbox.Ticket__c;
         result.description = sandbox.ClaimDescription__c;
         result.claimedAt = sandbox.ClaimedAt__c;
+        // getPopulatedFieldsAsMap() keys are always the fully qualified (namespace-
+        // prefixed) field API name, even for code compiled inside that same
+        // namespace. Field/relationship tokens resolve to the same qualified name,
+        // so describing them here keeps the containsKey() checks correct in both
+        // the managed package and unmanaged/no-namespace contexts.
         Map<String, Object> populated = sandbox.getPopulatedFieldsAsMap();
-        if (populated.containsKey('LastKnownRemoteStatus__c')) {
+        if (populated.containsKey(Sandbox_Instance__c.LastKnownRemoteStatus__c.getDescribe().getName())) {
             result.lastKnownRemoteStatus = sandbox.LastKnownRemoteStatus__c;
         }
-        if (populated.containsKey('LastSyncAt__c')) {
+        if (populated.containsKey(Sandbox_Instance__c.LastSyncAt__c.getDescribe().getName())) {
             result.lastSyncAt = sandbox.LastSyncAt__c;
         }
-        if (populated.containsKey('LastError__c')) {
+        if (populated.containsKey(Sandbox_Instance__c.LastError__c.getDescribe().getName())) {
             result.lastError = sandbox.LastError__c;
         }
-        if (populated.containsKey('ClaimedBy__r') && sandbox.ClaimedBy__r != null) {
+        if (populated.containsKey(Sandbox_Instance__c.ClaimedBy__c.getDescribe().getRelationshipName()) && sandbox.ClaimedBy__r != null) {
             result.claimedByName = sandbox.ClaimedBy__r.Name;
         }
         return result;
+    }
+
+    /**
+     * @description Builds a direct sandbox login URL, or null when Production My Domain is not configured.
+     */
+    private static String loginUrlFor(String sandboxName) {
+        String myDomain = productionMyDomain();
+        if (myDomain == null || String.isBlank(sandboxName)) {
+            return null;
+        }
+        return 'https://' + myDomain + '--' + sandboxName + '.sandbox.my.salesforce.com';
+    }
+
+    /**
+     * @description Loads and memoizes Production My Domain from the control record for this transaction.
+     */
+    private static String productionMyDomain() {
+        if (!productionMyDomainLoaded) {
+            cachedProductionMyDomain = SandboxManagerControl.getSettings().productionMyDomain;
+            productionMyDomainLoaded = true;
+        }
+        return cachedProductionMyDomain;
     }
 
     /**
@@ -692,8 +776,8 @@ public with sharing class SandboxManagerService {
         if (String.isBlank(request.templateName)) {
             throw new SandboxManagerException('Template is required.');
         }
-        if (String.isBlank(request.ticket)) {
-            throw new SandboxManagerException('Ticket is required.');
+        if (String.isBlank(request.effectivePurpose())) {
+            throw new SandboxManagerException('Purpose is required.');
         }
     }
 }

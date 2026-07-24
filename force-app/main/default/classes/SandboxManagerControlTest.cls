@@ -32,6 +32,25 @@ private class SandboxManagerControlTest {
     }
 
     @IsTest
+    static void settingsNormalizeProductionMyDomain() {
+        insert as system new Sandbox_Manager_Control__c(
+            Name = SandboxManagerControl.DEFAULT_RECORD_NAME,
+            ProductionMyDomain__c = ' https://my-domain.my.salesforce.com/ '
+        );
+
+        SandboxManagerControl.Settings settings = SandboxManagerControl.getSettings();
+
+        System.assertEquals('my-domain', settings.productionMyDomain);
+    }
+
+    @IsTest
+    static void settingsProductionMyDomainIsNullWhenNotConfigured() {
+        SandboxManagerControl.Settings settings = SandboxManagerControl.getSettings();
+
+        System.assertEquals(null, settings.productionMyDomain);
+    }
+
+    @IsTest
     static void recordScheduledRunCreatesMissingControlRecord() {
         Datetime nextRunAt = System.now().addMinutes(5);
 

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Ticket__c</fullName>
-    <description>Free-text work item, ticket, or story reference supplied when the sandbox is claimed.</description>
+    <description>Free-text purpose reference (ticket, project, task, etc.) supplied when claiming a sandbox. Labeled "Purpose" in the UI; the API name stays Ticket__c since a shipped field cannot be renamed. CLI/REST also accept "ticket" as a compatibility alias.</description>
     <externalId>false</externalId>
-    <label>Ticket</label>
+    <label>Purpose</label>
     <length>120</length>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>

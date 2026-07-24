@@ -67,7 +67,7 @@ External Credential principal, can cause production sandbox creation/deletion.
   alert configuration.
 - **Claims are user-scoped and limited.** Per-user claim limits are enforced
   server-side; a user can delete only their own claim unless they hold the admin
-  custom permission. Ticket-based delete requires an unambiguous single match.
+  custom permission. Purpose-based delete requires an unambiguous single match.
 - **SOQL is parameterized / escaped.** Tooling API SOQL values are passed through
   `String.escapeSingleQuotes`.
 - **Execution mode is explicit.** Every Apex query and DML statement declares

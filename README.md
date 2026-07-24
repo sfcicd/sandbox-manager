@@ -32,7 +32,7 @@ automates both:
   A developer claims one in seconds instead of waiting for a clone:
 
   ```bash
-  sf sandbox-manager claim --template dev4x1 --ticket ABC-123
+  sf sandbox-manager claim --template dev4x1 --purpose ABC-123
   ```
 
   After use, the sandbox is deleted (not silently reused), and the pool
@@ -54,7 +54,7 @@ automates both:
   (`dev4x1x001` … `dev4x1x999`)
 - **Scheduled refresh** of singleton sandboxes, with adoption of existing
   production sandboxes and automatic activation
-- **Claims** with per-user limits, per-user overrides, ticket tracking, and an
+- **Claims** with per-user limits, per-user overrides, purpose tracking, and an
   explicit `delete` lifecycle (Salesforce's license refresh intervals are
   handled by automatic retries)
 - **License capacity guard** so the pool never over-consumes purchased sandbox

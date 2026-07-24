@@ -1,7 +1,42 @@
 @IsTest
 private class SandboxManagerServiceTest {
     @IsTest
-    static void claimAssignsLowestAvailableSandbox() {
+    static void claimAssignsMostRecentlyCreatedAvailableSandbox() {
+        Sandbox_Template__c template = templateRecord();
+        insert as system template;
+        Sandbox_Instance__c older = instanceRecord(template.Id, 'dev4x1001', 1, 'Available');
+        Sandbox_Instance__c newer = instanceRecord(template.Id, 'dev4x1002', 2, 'Available');
+        bypassInsert(new List<Sandbox_Instance__c>{ older, newer });
+        // Two DML statements in the same test don't reliably get distinct
+        // CreatedDate values, so set them explicitly instead of relying on
+        // timing. dev4x1001 has the lower index but is older, so a lowest-index
+        // selection would (wrongly) prefer it over dev4x1002.
+        Test.setCreatedDate(older.Id, System.now().addDays(-1));
+        Test.setCreatedDate(newer.Id, System.now());
+
+        SandboxManagerService.ClaimRequest request = new SandboxManagerService.ClaimRequest();
+        request.templateName = template.Name;
+        request.ticket = 'ABC-123';
+        request.description = 'Test claim';
+
+        SandboxManagerService.SandboxResult result = new SandboxManagerService().claim(request);
+
+        System.assertEquals('dev4x1002', result.sandboxName);
+        System.assertEquals(false, result.alreadyClaimed);
+        Sandbox_Instance__c claimed = [
+            SELECT Status__c, ClaimedBy__c, Ticket__c, ClaimDescription__c
+            FROM Sandbox_Instance__c
+            WHERE SandboxName__c = 'dev4x1002'
+            WITH SYSTEM_MODE LIMIT 1
+        ];
+        System.assertEquals('Claimed', claimed.Status__c);
+        System.assertEquals(UserInfo.getUserId(), claimed.ClaimedBy__c);
+        System.assertEquals('ABC-123', claimed.Ticket__c);
+        System.assertEquals('Test claim', claimed.ClaimDescription__c);
+    }
+
+    @IsTest
+    static void claimAcceptsNewPurposeFieldAndPopulatesLegacyTicketToo() {
         Sandbox_Template__c template = templateRecord();
         insert as system template;
         bypassInsert(new List<Sandbox_Instance__c>{
@@ -11,23 +46,35 @@ private class SandboxManagerServiceTest {
 
         SandboxManagerService.ClaimRequest request = new SandboxManagerService.ClaimRequest();
         request.templateName = template.Name;
-        request.ticket = 'ABC-123';
-        request.description = 'Test claim';
+        request.purpose = 'ABC-999';
 
         SandboxManagerService.SandboxResult result = new SandboxManagerService().claim(request);
 
-        System.assertEquals('dev4x1001', result.sandboxName);
-        System.assertEquals(false, result.alreadyClaimed);
+        System.assertEquals('ABC-999', result.purpose);
+        System.assertEquals('ABC-999', result.ticket);
         Sandbox_Instance__c claimed = [
-            SELECT Status__c, ClaimedBy__c, Ticket__c, ClaimDescription__c
-            FROM Sandbox_Instance__c
-            WHERE SandboxName__c = 'dev4x1001'
-            WITH SYSTEM_MODE LIMIT 1
+            SELECT Ticket__c FROM Sandbox_Instance__c WHERE SandboxName__c = 'dev4x1001' WITH SYSTEM_MODE LIMIT 1
         ];
-        System.assertEquals('Claimed', claimed.Status__c);
-        System.assertEquals(UserInfo.getUserId(), claimed.ClaimedBy__c);
-        System.assertEquals('ABC-123', claimed.Ticket__c);
-        System.assertEquals('Test claim', claimed.ClaimDescription__c);
+        System.assertEquals('ABC-999', claimed.Ticket__c);
+    }
+
+    @IsTest
+    static void claimPrefersPurposeOverLegacyTicketWhenBothSupplied() {
+        Sandbox_Template__c template = templateRecord();
+        insert as system template;
+        bypassInsert(new List<Sandbox_Instance__c>{
+            instanceRecord(template.Id, 'dev4x1002', 2, 'Available'),
+            instanceRecord(template.Id, 'dev4x1001', 1, 'Available')
+        });
+
+        SandboxManagerService.ClaimRequest request = new SandboxManagerService.ClaimRequest();
+        request.templateName = template.Name;
+        request.ticket = 'LEGACY-1';
+        request.purpose = 'NEW-1';
+
+        SandboxManagerService.SandboxResult result = new SandboxManagerService().claim(request);
+
+        System.assertEquals('NEW-1', result.purpose);
     }
 
     @IsTest
@@ -129,6 +176,51 @@ private class SandboxManagerServiceTest {
         } catch (SandboxManagerException ex) {
             System.assert(ex.getMessage().contains('active pool template'), ex.getMessage());
         }
+    }
+
+    @IsTest
+    static void statusPopulatesClaimedByNameAndSyncFields() {
+        Sandbox_Template__c template = templateRecord();
+        insert as system template;
+        Sandbox_Instance__c sandbox = instanceRecord(template.Id, 'dev4x1001', 1, 'Claimed');
+        sandbox.ClaimedBy__c = UserInfo.getUserId();
+        sandbox.LastKnownRemoteStatus__c = 'Active';
+        sandbox.LastSyncAt__c = System.now();
+        bypassInsert(new List<Sandbox_Instance__c>{ sandbox });
+
+        SandboxManagerService.SandboxResult result = new SandboxManagerService().status('dev4x1001', null);
+
+        System.assertEquals(UserInfo.getName(), result.claimedByName);
+        System.assertEquals('Active', result.lastKnownRemoteStatus);
+        System.assertNotEquals(null, result.lastSyncAt);
+    }
+
+    @IsTest
+    static void statusPopulatesLoginUrlWhenProductionMyDomainConfigured() {
+        insert as system new Sandbox_Manager_Control__c(
+            Name = SandboxManagerControl.DEFAULT_RECORD_NAME,
+            ProductionMyDomain__c = 'my-domain'
+        );
+        Sandbox_Template__c template = templateRecord();
+        insert as system template;
+        Sandbox_Instance__c sandbox = instanceRecord(template.Id, 'dev4x1001', 1, 'Available');
+        bypassInsert(new List<Sandbox_Instance__c>{ sandbox });
+
+        SandboxManagerService.SandboxResult result = new SandboxManagerService().status('dev4x1001', null);
+
+        System.assertEquals('https://my-domain--dev4x1001.sandbox.my.salesforce.com', result.loginUrl);
+    }
+
+    @IsTest
+    static void statusLoginUrlIsNullWhenProductionMyDomainNotConfigured() {
+        Sandbox_Template__c template = templateRecord();
+        insert as system template;
+        Sandbox_Instance__c sandbox = instanceRecord(template.Id, 'dev4x1001', 1, 'Available');
+        bypassInsert(new List<Sandbox_Instance__c>{ sandbox });
+
+        SandboxManagerService.SandboxResult result = new SandboxManagerService().status('dev4x1001', null);
+
+        System.assertEquals(null, result.loginUrl);
     }
 
     @IsTest

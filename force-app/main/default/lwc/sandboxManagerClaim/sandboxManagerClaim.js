@@ -13,7 +13,7 @@ import getTemplateOptions from '@salesforce/apex/SandboxManagerClaimController.g
  */
 export default class SandboxManagerClaim extends LightningElement {
     templateName;
-    ticket = '';
+    purpose = '';
     description = '';
     force = false;
     templateOptions = [];
@@ -37,7 +37,7 @@ export default class SandboxManagerClaim extends LightningElement {
     }
 
     get isClaimDisabled() {
-        return this.isBusy || !this.templateName || !this.ticket.trim();
+        return this.isBusy || !this.templateName || !this.purpose.trim();
     }
 
     handleTemplateChange(event) {
@@ -45,8 +45,8 @@ export default class SandboxManagerClaim extends LightningElement {
         this.claimedSandboxName = undefined;
     }
 
-    handleTicketChange(event) {
-        this.ticket = event.detail.value;
+    handlePurposeChange(event) {
+        this.purpose = event.detail.value;
         this.claimedSandboxName = undefined;
     }
 
@@ -69,7 +69,7 @@ export default class SandboxManagerClaim extends LightningElement {
         try {
             const result = await claimSandbox({
                 templateName: this.templateName,
-                ticket: this.ticket.trim(),
+                purpose: this.purpose.trim(),
                 description: this.description,
                 force: this.force,
             });
